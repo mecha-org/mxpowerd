@@ -1,0 +1,17 @@
+[package]
+name = "mxpowerd"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+app = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
+ring = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
+dbus = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
+logind = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
+wayland = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
+rustix = { version = "1", features = ["time"] }
+
+[dev-dependencies]
+dbus = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev", features = ["fake"] }
+wayland = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev", features = ["fake"] }
+
