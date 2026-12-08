@@ -1,0 +1,22 @@
+name: mxpowerd
+arch: "${PKG_ARCH}"
+platform: linux
+version: "${PKG_VERSION}"
+release: "${PKG_RELEASE}"
+section: utils
+priority: optional
+maintainer: "Mufeed Ali <mufeeda@mechasystems.com>"
+description: Power daemon for Mechanix OS
+homepage: https://github.com/mecha-org/mxpowerd
+license: BSD
+
+contents:
+  - src: ./target/aarch64-unknown-linux-gnu/release/mxpowerd
+    dst: /usr/bin/mxpowerd
+    file_info:
+      mode: 0755
+
+  - src: ./data/mxpowerd.service
+    dst: /usr/lib/systemd/user/mxpowerd.service
+    file_info:
+      mode: 0644
