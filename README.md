@@ -35,7 +35,10 @@ busctl --user set-property org.mechanix.Power /org/mechanix/Power org.mechanix.P
 
 ## Settings
 
-The mxconfig namespace `org.mechanix.power` (`schema/org.mechanix.power.toml`) holds `screen.keep_awake`, the user's keep-awake: saved when it changes, applied at start, and followed when edited elsewhere.
+The mxconfig namespace `org.mechanix.power` (`schema/org.mechanix.power.toml`) holds the user's settings, followed live:
+
+- `screen.timeout`: seconds without input before the screen goes off (default 60, 10 to 1800). It dims a fifth of the timeout before, at most 7 s, and locks 5 s after.
+- `screen.keep_awake`: the user's keep-awake, saved when it changes and applied at start.
 
 The rest come from the service's environment until the configuration has them (a drop-in for `mxpowerd.service`):
 

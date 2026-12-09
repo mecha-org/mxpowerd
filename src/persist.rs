@@ -1,12 +1,22 @@
-//! The user's keep-awake, kept across restarts and reboots: the
-//! `screen.keep_awake` key of the `org.mechanix.power` mxconfig namespace.
+//! The user's power settings, kept in the `org.mechanix.power` mxconfig
+//! namespace and followed live:
 //!
-//! Once the namespace opens, a saved keep-awake applies ([`SetKeepAwake`]).
-//! From then on each change to [`KeepAwake::user`], from quick settings
-//! over the service, is written, and an edit to the key from anywhere
-//! else applies. The two only act on a difference, so a write coming back
-//! as a change does nothing. If the namespace fails to open, keep-awake
-//! starts off and isn't saved.
+//! - `screen.timeout`: how long without input before the screen goes off.
+//!   It is [`Profile::blank_after`](crate::settings::Profile::blank_after)
+//!   on battery and on AC; the dim before it and the lock after follow from
+//!   it ([`crate::policy`]). A change applies at once, or from the next
+//!   input if the screen is already idle.
+//! - `screen.keep_awake`: the user's keep-awake, kept across restarts and
+//!   reboots. Once the namespace opens, a saved keep-awake applies
+//!   ([`SetKeepAwake`]). From then on each change to [`KeepAwake::user`],
+//!   from quick settings over the service, is written, and an edit to the
+//!   key from anywhere else applies. The two only act on a difference, so
+//!   a write coming back as a change does nothing.
+//!
+//! If the namespace fails to open, the defaults stand and keep-awake isn't
+//! saved.
+
+use std::time::Duration;
 
 use app::prelude::*;
 use config::mxconfig::{Edit, Event, Value};
@@ -14,6 +24,7 @@ use config::prelude::*;
 
 use crate::events::SetKeepAwake;
 use crate::inhibit::KeepAwake;
+use crate::settings::Settings;
 
 mod schema {
     use config::mxconfig;
@@ -25,6 +36,10 @@ use schema::PowerSettings;
 use schema::power_settings::Change;
 
 const KEEP_AWAKE: &str = "screen.keep_awake";
+/// The timeout's bounds, as the schema has them: a value past them (from
+/// a file edited by hand) is held to them.
+const TIMEOUT_MIN: i64 = 10;
+const TIMEOUT_MAX: i64 = 1800;
 
 /// `None` until the namespace opens, and if it fails to or detaches.
 #[derive(Default)]
@@ -56,9 +71,11 @@ fn on_config(app: &mut App, ConfigEvent(event): &ConfigEvent<PowerSettings>) {
         Event::Opened(config) => {
             app.resource_mut::<Saved>().config = Some(config.clone());
             let screen = config.screen();
+            apply_timeout(app, screen.timeout());
             apply_keep_awake(app, screen.keep_awake());
         }
         Event::Changed(change) => match change {
+            Change::ScreenTimeout(secs) => apply_timeout(app, *secs),
             Change::ScreenKeepAwake(on) => apply_keep_awake(app, *on),
         },
         Event::OpenFailed(e) => {
@@ -80,7 +97,21 @@ fn on_config(app: &mut App, ConfigEvent(event): &ConfigEvent<PowerSettings>) {
     }
 }
 
-/// The saved keep-awake applies, if it differs.
+fn apply_timeout(app: &mut App, secs: i64) {
+    let timeout = Duration::from_secs(secs.clamp(TIMEOUT_MIN, TIMEOUT_MAX) as u64);
+    let differs = {
+        let s = app.resource::<Settings>();
+        [&s.battery, &s.ac]
+            .iter()
+            .any(|p| p.blank_after != Some(timeout))
+    };
+    if differs {
+        let mut s = app.resource_mut::<Settings>();
+        s.battery.blank_after = Some(timeout);
+        s.ac.blank_after = Some(timeout);
+    }
+}
+
 fn apply_keep_awake(app: &mut App, on: bool) {
     app.resource_mut::<Saved>().last_user = on;
     if app.resource::<KeepAwake>().user != on {

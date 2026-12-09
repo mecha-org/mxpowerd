@@ -9,6 +9,7 @@ use config::prelude::*;
 use mxpowerd::events::SetKeepAwake;
 use mxpowerd::inhibit::KeepAwake;
 use mxpowerd::persist::PersistModule;
+use mxpowerd::settings::Settings;
 use ring::prelude::*;
 use tempfile::TempDir;
 
@@ -50,6 +51,7 @@ fn app(dir: &TempDir) -> App {
     app.add_module(RingModule::default())
         .add_module(ConfigModule::new().with_source(source(dir)))
         .init_resource::<KeepAwake>()
+        .init_resource::<Settings>()
         .system(|app, e: &SetKeepAwake| {
             if app.resource::<KeepAwake>().user != e.0 {
                 app.resource_mut::<KeepAwake>().user = e.0;
@@ -112,4 +114,48 @@ fn an_edit_elsewhere_applies() {
     run_until(&mut app, user);
     write_user(&dir, "[screen]\nkeep_awake = false\n");
     run_until(&mut app, |app| !user(app));
+}
+
+/// The screen goes off after the timeout, on battery and on AC alike.
+fn blank_after(app: &App) -> (Option<Duration>, Option<Duration>) {
+    let s = app.resource::<Settings>();
+    (s.battery.blank_after, s.ac.blank_after)
+}
+
+#[test]
+fn the_timeout_is_followed() {
+    let dir = TempDir::new().unwrap();
+    write_user(&dir, "[screen]\ntimeout = 120\n");
+    let mut app = app(&dir);
+    let two_minutes = Some(Duration::from_secs(120));
+    run_until(&mut app, |app| {
+        blank_after(app) == (two_minutes, two_minutes)
+    });
+    write_user(&dir, "[screen]\ntimeout = 30\n");
+    let half_a_minute = Some(Duration::from_secs(30));
+    run_until(&mut app, |app| {
+        blank_after(app) == (half_a_minute, half_a_minute)
+    });
+}
+
+#[test]
+fn the_timeout_defaults_to_a_minute() {
+    let dir = TempDir::new().unwrap();
+    let mut app = app(&dir);
+    let minute = Some(Duration::from_secs(60));
+    run_until(&mut app, |app| blank_after(app) == (minute, minute));
+}
+
+/// A file edited by hand can't take it past the schema's bounds.
+#[test]
+fn the_timeout_stays_within_bounds() {
+    let dir = TempDir::new().unwrap();
+    write_user(&dir, "[screen]\ntimeout = 1\n");
+    let mut app = app(&dir);
+    run_for(&mut app, Duration::from_millis(50));
+    let (battery, _) = blank_after(&app);
+    assert!(
+        battery.is_some_and(|t| t >= Duration::from_secs(10)),
+        "{battery:?}"
+    );
 }
