@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "app"
 version = "0.1.0"
-source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#47b98f82cbddc266be4a55dfd98c5d9d4f37fd59"
+source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#299bda829c78626ed24c3637fa9c719cee134482"
 dependencies = [
  "smallvec",
 ]
@@ -25,11 +25,22 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 [[package]]
 name = "dbus"
 version = "0.1.0"
-source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#47b98f82cbddc266be4a55dfd98c5d9d4f37fd59"
+source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#299bda829c78626ed24c3637fa9c719cee134482"
 dependencies = [
  "app",
  "ring",
+ "rustix",
  "smallvec",
+]
+
+[[package]]
+name = "errno"
+version = "0.3.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
+dependencies = [
+ "libc",
+ "windows-sys",
 ]
 
 [[package]]
@@ -50,6 +61,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
+name = "linux-raw-sys"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
+
+[[package]]
+name = "logind"
+version = "0.1.0"
+source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#299bda829c78626ed24c3637fa9c719cee134482"
+dependencies = [
+ "app",
+ "dbus",
+ "rustix",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -61,8 +88,9 @@ version = "0.1.0"
 dependencies = [
  "app",
  "dbus",
- "libc",
+ "logind",
  "ring",
+ "rustix",
  "wayland",
 ]
 
@@ -107,11 +135,24 @@ dependencies = [
 [[package]]
 name = "ring"
 version = "0.1.0"
-source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#47b98f82cbddc266be4a55dfd98c5d9d4f37fd59"
+source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#299bda829c78626ed24c3637fa9c719cee134482"
 dependencies = [
  "app",
  "io-uring",
  "libc",
+]
+
+[[package]]
+name = "rustix"
+version = "1.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+dependencies = [
+ "bitflags",
+ "errno",
+ "libc",
+ "linux-raw-sys",
+ "windows-sys",
 ]
 
 [[package]]
@@ -181,7 +222,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 [[package]]
 name = "wayland"
 version = "0.1.0"
-source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#47b98f82cbddc266be4a55dfd98c5d9d4f37fd59"
+source = "git+https://github.com/mecha-org/mecha-wayland?branch=dev#299bda829c78626ed24c3637fa9c719cee134482"
 dependencies = [
  "app",
  "bitflags",
@@ -192,4 +233,19 @@ dependencies = [
  "ring",
  "serde",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "windows-link"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+
+[[package]]
+name = "windows-sys"
+version = "0.61.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
+dependencies = [
+ "windows-link",
 ]

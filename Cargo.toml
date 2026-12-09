@@ -9,9 +9,11 @@ ring = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
 dbus = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
 logind = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
 wayland = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
+config = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev" }
 rustix = { version = "1", features = ["time"] }
 
 [dev-dependencies]
+tempfile = "3"
 dbus = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev", features = ["fake"] }
 wayland = { git = "https://github.com/mecha-org/mecha-wayland", branch = "dev", features = ["fake"] }
 

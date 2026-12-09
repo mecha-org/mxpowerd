@@ -1,0 +1,13 @@
+namespace = "org.mechanix.power"
+version = 1
+dir = "mechanix/power"
+
+[groups.screen]
+label = "Screen"
+order = 10
+
+[keys.screen.keep_awake]
+type = "bool"
+default = false
+label = "Keep awake"
+description = "The user keeps the screen on: it neither dims nor goes off for being idle, and the device doesn't sleep for it. Apps may still ask for the same on their own."
