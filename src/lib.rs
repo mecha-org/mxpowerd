@@ -13,6 +13,7 @@ pub mod events;
 pub mod idle;
 pub mod inhibit;
 pub mod key;
+pub mod persist;
 pub mod policy;
 pub mod rest;
 pub mod screen;

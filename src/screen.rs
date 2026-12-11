@@ -2,7 +2,7 @@
 //! [`OutputPower`]. The screen is off when every output the compositor has
 //! reported on is off.
 //!
-//! - The screen's [`Power`] follows the compositor's reports and what was
+//! - The screen's `Power` follows the compositor's reports and what was
 //!   asked of it. Asked off, it counts as off at once: a power key pressed
 //!   before the compositor answers wakes it, rather than counting as a
 //!   press on a screen that is on. Each change the compositor reports goes

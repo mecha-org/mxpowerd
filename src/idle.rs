@@ -91,6 +91,7 @@ impl Module for IdleModule {
         app.system(on_idle)
             .system(on_timeout)
             .system(on_state_changed)
+            .system(|app, _: &OnChanged<Settings>| retime(app))
             .system(|app, e: &ScreenPowered| {
                 if e.0 {
                     // Back on within the grace: idle doesn't end.
@@ -174,6 +175,12 @@ fn on_state_changed(app: &mut App, e: &StateChanged) {
         rest(app, again);
         return;
     }
+    retime(app);
+}
+
+/// The times may have changed (the state did, or the settings): they
+/// apply from now, or from the next activity while idle.
+fn retime(app: &mut App) {
     if app.resource::<Idle>().is_idle {
         app.resource_mut::<Idle>().stale = true;
     } else if times(app) != app.resource::<Idle>().times {

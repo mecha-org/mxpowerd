@@ -19,7 +19,7 @@ Session bus, name `org.mechanix.Power`, path `/org/mechanix/Power`, interface `o
 
 | Member | Type | Access | Meaning |
 |---|---|---|---|
-| `KeepAwake` | `b` | read-write | The user keeps the screen on, from quick settings. Ignored once the screen is off. |
+| `KeepAwake` | `b` | read-write | The user keeps the screen on, from quick settings. Ignored once the screen is off. Kept across restarts and reboots (see Settings). |
 | `Holders` | `a(sss)` | read | Every app's hold, as (kind, app, reason), kind `screen` or `system`, in the order they asked. |
 | `PowerMenuRequested` | signal | | The power key was held: the shell shows its power menu. |
 
@@ -35,7 +35,12 @@ busctl --user set-property org.mechanix.Power /org/mechanix/Power org.mechanix.P
 
 ## Settings
 
-From the service's environment until the configuration has them (a drop-in for `mxpowerd.service`):
+The mxconfig namespace `org.mechanix.power` (`schema/org.mechanix.power.toml`) holds the user's settings, followed live:
+
+- `screen.timeout`: seconds without input before the screen goes off (default 60, 10 to 1800). It dims a fifth of the timeout before, at most 7 s, and locks 5 s after.
+- `screen.keep_awake`: the user's keep-awake, saved when it changes and applied at start.
+
+The rest come from the service's environment until the configuration has them (a drop-in for `mxpowerd.service`):
 
 - `MECHANIX_SUSPEND=1`: suspend when sleeping. Off by default, as not every device resumes: sleep then locks and turns the screen off, and the system stays up.
 - `MECHANIX_POWER_KEY=sleep`: the key sleeps at once. Otherwise it locks and turns the screen off, and idle sleeps 10 s later.
