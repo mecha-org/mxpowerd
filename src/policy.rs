@@ -33,12 +33,11 @@ pub struct State {
 }
 
 /// The state changed, from `was` to `now`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Signal)]
 pub struct StateChanged {
     pub was: State,
     pub now: State,
 }
-impl Signal for StateChanged {}
 
 /// How the device rests.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -198,8 +197,8 @@ pub fn state(app: &App) -> State {
 }
 
 /// The state as last told.
+#[derive(Resource)]
 struct Last(State);
-impl Resource for Last {}
 
 /// Follows the policy's inputs and raises [`StateChanged`]. Install after
 /// every module [`state`] reads from.

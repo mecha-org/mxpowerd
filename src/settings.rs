@@ -53,7 +53,7 @@ impl Default for Profile {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Resource)]
 pub struct Settings {
     /// The device suspends when it sleeps; off, sleep locks and turns the
     /// screen off.
@@ -66,7 +66,6 @@ pub struct Settings {
     /// Idle on AC.
     pub ac: Profile,
 }
-impl Resource for Settings {}
 
 impl Default for Settings {
     fn default() -> Self {

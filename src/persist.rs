@@ -42,13 +42,12 @@ const TIMEOUT_MIN: i64 = 10;
 const TIMEOUT_MAX: i64 = 1800;
 
 /// `None` until the namespace opens, and if it fails to or detaches.
-#[derive(Default)]
+#[derive(Default, Resource)]
 struct Saved {
     config: Option<PowerSettings>,
     /// Last observed `KeepAwake::user` so app `holds` changes don't re-write.
     last_user: bool,
 }
-impl Resource for Saved {}
 
 /// Install after `RingModule`, `ConfigModule` and `InhibitModule`, with
 /// [`Settings`] inserted.

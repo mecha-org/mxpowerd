@@ -30,12 +30,12 @@ pub const INTERFACE: &str = "org.mechanix.Power";
 
 const INVALID_ARGS: &str = "org.freedesktop.DBus.Error.InvalidArgs";
 
+#[derive(Resource)]
 struct Service {
     export: ExportId,
     /// Asking for the name.
     request: CallId,
 }
-impl Resource for Service {}
 
 /// Install after `DBusModule::new().session()` and `InhibitModule`.
 pub struct ServiceModule;
@@ -135,7 +135,7 @@ fn on_keep_awake(app: &mut App, _: &OnChanged<KeepAwake>) {
     let export = app.resource::<Service>().export;
     let (user, holders) = {
         let keep_awake = app.resource::<KeepAwake>();
-        (keep_awake.user, holders(keep_awake))
+        (keep_awake.user, holders(&keep_awake))
     };
     let mut dbus = app.resource_mut::<DBus>();
     let mut bus = dbus.session();

@@ -12,11 +12,10 @@ const PATH: &str = "/org/freedesktop/UPower";
 const INTERFACE: &str = "org.freedesktop.UPower";
 
 /// Where the device's power comes from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Resource)]
 pub struct PowerSource {
     pub on_battery: bool,
 }
-impl Resource for PowerSource {}
 
 impl Default for PowerSource {
     fn default() -> Self {
@@ -24,11 +23,11 @@ impl Default for PowerSource {
     }
 }
 
+#[derive(Resource)]
 struct Source {
     properties: MatchId,
     read: Option<CallId>,
 }
-impl Resource for Source {}
 
 /// Install after `DBusModule::new().system()`.
 pub struct SourceModule;

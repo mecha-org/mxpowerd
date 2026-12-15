@@ -61,14 +61,13 @@ pub struct Hold {
 }
 
 /// Who keeps the device awake.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Resource)]
 pub struct KeepAwake {
     /// The user keeps the screen on, from quick settings.
     pub user: bool,
     /// The apps' inhibits, in the order they asked.
     pub holds: Vec<Hold>,
 }
-impl Resource for KeepAwake {}
 
 impl KeepAwake {
     /// An app keeps the screen on.
@@ -82,6 +81,7 @@ impl KeepAwake {
     }
 }
 
+#[derive(Resource)]
 struct Inhibits {
     /// One export per ScreenSaver path.
     screen_saver: Vec<ExportId>,
@@ -91,7 +91,6 @@ struct Inhibits {
     /// bus.
     watched: Vec<(String, OwnerWatch)>,
 }
-impl Resource for Inhibits {}
 
 /// Install after `DBusModule::new().session()` and logind's
 /// `SessionModule`.

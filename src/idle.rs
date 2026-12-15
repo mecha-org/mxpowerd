@@ -38,6 +38,7 @@ use crate::settings::Settings;
 /// The timeout and the dim time, as notified.
 type Times = (Option<Duration>, Option<Duration>);
 
+#[derive(Resource)]
 struct Idle {
     notifier: Option<ExtIdleNotifierV1>,
     seat: WlSeat,
@@ -56,7 +57,6 @@ struct Idle {
     /// Idle ran its course, until the next activity.
     ended: bool,
 }
-impl Resource for Idle {}
 
 /// Install after `ScreenModule` and the modules
 /// [`policy::state`] reads from, before `PolicyModule`, with `WlSeat` bound
@@ -118,8 +118,8 @@ fn ms(d: Duration) -> u32 {
 fn times(app: &App) -> Times {
     let (settings, state) = (app.resource::<Settings>(), policy::state(app));
     (
-        policy::idle_timeout(settings, &state),
-        policy::dim_after(settings, &state),
+        policy::idle_timeout(&settings, &state),
+        policy::dim_after(&settings, &state),
     )
 }
 
@@ -168,7 +168,7 @@ fn on_state_changed(app: &mut App, e: &StateChanged) {
     }
     let ended = app.resource::<Idle>().ended;
     if !e.now.screen_on
-        && let Some(again) = policy::rest_again(app.resource::<Settings>(), &e.now, ended)
+        && let Some(again) = policy::rest_again(&app.resource::<Settings>(), &e.now, ended)
     {
         // Once: the end it followed is spent.
         app.resource_mut::<Idle>().ended = false;
@@ -210,7 +210,7 @@ fn on_idle(app: &mut App, e: &ExtIdleNotificationV1Event) {
         }
         return;
     }
-    let grace = policy::lock_grace(app.resource::<Settings>(), &policy::state(app));
+    let grace = policy::lock_grace(&app.resource::<Settings>(), &policy::state(app));
     screen::turn_off(app);
     end_grace(app);
     match grace {
@@ -224,7 +224,7 @@ fn on_idle(app: &mut App, e: &ExtIdleNotificationV1Event) {
 
 /// Idle's end: rest as the policy says.
 fn end(app: &mut App) {
-    let decided = policy::idle_end(app.resource::<Settings>(), &policy::state(app));
+    let decided = policy::idle_end(&app.resource::<Settings>(), &policy::state(app));
     app.resource_mut::<Idle>().ended = true;
     rest(app, decided);
 }

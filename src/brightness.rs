@@ -14,13 +14,13 @@ const BRIGHTNESS: &str = "org.mechanix.Brightness";
 const PATH: &str = "/org/mechanix/Brightness";
 const INTERFACE: &str = "org.mechanix.Brightness";
 
+#[derive(Resource)]
 struct Brightness {
     /// Dimmed, as last asked.
     dimmed: bool,
     /// Who owns mxbrightnessd's name.
     owner: OwnerWatch,
 }
-impl Resource for Brightness {}
 
 /// Install after `DBusModule::new().session()`.
 pub struct BrightnessModule;

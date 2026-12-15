@@ -17,9 +17,8 @@ use app::prelude::*;
 use wayland::prelude::*;
 
 /// The screen went on (`true`) or off, as the compositor reported.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Signal)]
 pub struct ScreenPowered(pub bool);
-impl Signal for ScreenPowered {}
 
 /// The screen's power: what the compositor last reported, and whether the
 /// other was asked for since.
@@ -60,10 +59,10 @@ impl Power {
     }
 }
 
+#[derive(Resource)]
 struct Screen {
     power: Power,
 }
-impl Resource for Screen {}
 
 /// Install after `WaylandModule`; brings in `OutputPowerModule`.
 pub struct ScreenModule;
@@ -89,11 +88,8 @@ impl Module for ScreenModule {
 /// reported on one.
 fn every_output_off(app: &App) -> bool {
     let power = app.resource::<OutputPower>();
-    let mut reported = app
-        .resource::<Outputs>()
-        .iter()
-        .filter_map(|o| power.is_on(o))
-        .peekable();
+    let outputs = app.resource::<Outputs>();
+    let mut reported = outputs.iter().filter_map(|o| power.is_on(o)).peekable();
     reported.peek().is_some() && reported.all(|on| !on)
 }
 

@@ -32,7 +32,7 @@ impl Module for RestModule {
             if e.0 {
                 return;
             }
-            let on = policy::screen_on_resume(app.resource::<Settings>(), &policy::state(app));
+            let on = policy::screen_on_resume(&app.resource::<Settings>(), &policy::state(app));
             if on {
                 screen::turn_on(app);
             }
